@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AI Career Connect{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <h1>Dashboard</h1>
+
+    <!-- ── Stat Cards ── -->
+    <div class="stat-cards">
+        <div class="card">
+            <h3>{{ stats.total_chats }}</h3>
+            <p>Chat Sessions</p>
+        </div>
+        <div class="card">
+            <h3>{{ stats.total_assessments }}</h3>
+            <p>Assessments</p>
+        </div>
+        <div class="card">
+            <h3>{{ stats.avg_score }}</h3>
+            <p>Avg Score</p>
+        </div>
+    </div>
+
+    <!-- ── Charts (Plotly) ── -->
+    <div class="chart-grid">
+        <div id="assessmentChart" class="chart-box"></div>
+        <div id="skillChart" class="chart-box"></div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Fetch assessment data and render a line chart
+    fetch('/dashboard/api/chart/assessments')
+        .then(r => r.json())
+        .then(data => {
+            Plotly.newPlot('assessmentChart', [{
+                x: data.dates,
+                y: data.scores,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Assessment Scores',
+                line: { color: '#6366f1' }
+            }], {
+                title: 'Assessment Scores Over Time',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: '#e2e8f0' }
+            });
+        });
+
+    // Fetch skill data and render a pie chart
+    fetch('/dashboard/api/chart/skills')
+        .then(r => r.json())
+        .then(data => {
+            Plotly.newPlot('skillChart', [{
+                labels: data.labels,
+                values: data.values,
+                type: 'pie',
+                marker: { colors: ['#6366f1','#8b5cf6','#a78bfa','#c4b5fd','#ddd6fe'] }
+            }], {
+                title: 'Skill Distribution',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: '#e2e8f0' }
+            });
+        });
+</script>
+{% endblock %}

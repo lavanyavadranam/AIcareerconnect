@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Career Recommendation — AI Career Connect{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <h1>Your Career Recommendation</h1>
+    <div class="ai-response">
+        {{ recommendation | safe }}
+    </div>
+    <a href="{{ url_for('career.profile') }}" class="btn btn-secondary">← Back to Profile</a>
+</section>
+{% endblock %}

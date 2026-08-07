@@ -1,0 +1,330 @@
+╔══════════════════════════════════════════════════════════════════╗
+║           AI CAREER CONNECT — PROJECT STRUCTURE GUIDE           ║
+║               (Flask + SQLite + Mistral AI)                     ║
+╚══════════════════════════════════════════════════════════════════╝
+
+================================================================================
+COMPLETE FOLDER TREE
+================================================================================
+
+ai careerconnect/
+│
+├── run.py                        ← Application entry point
+├── config.py                     ← All configuration in one place
+├── requirements.txt              ← Python dependencies (pinned versions)
+├── .env.example                  ← Template for environment variables
+├── .gitignore                    ← Files/folders Git should ignore
+│
+├── app/                          ← CORE APPLICATION PACKAGE
+│   ├── __init__.py               ← App factory (create_app)
+│   ├── models.py                 ← SQLAlchemy ORM models (database tables)
+│   │
+│   ├── routes/                   ← Flask Blueprints (URL handlers)
+│   │   ├── __init__.py
+│   │   ├── main.py               ← Landing page, about page
+│   │   ├── auth.py               ← Register, login, logout
+│   │   ├── dashboard.py          ← Dynamic dashboard + chart APIs
+│   │   ├── career.py             ← Profile management, AI recommendations
+│   │   ├── chat.py               ← Real-time AI chat interface
+│   │   └── speech.py             ← STT upload & TTS download endpoints
+│   │
+│   ├── services/                 ← Business logic (not tied to HTTP)
+│   │   ├── __init__.py
+│   │   ├── mistral_service.py    ← Mistral API wrapper + career prompts
+│   │   ├── speech_service.py     ← Speech-to-Text & Text-to-Speech engines
+│   │   └── dashboard_service.py  ← Plotly chart-data aggregation
+│   │
+│   └── utils/                    ← Shared helper functions
+│       ├── __init__.py
+│       └── helpers.py            ← File validation, date formatting, etc.
+│
+├── templates/                    ← Jinja2 HTML templates
+│   ├── base.html                 ← Master layout (nav, footer, scripts)
+│   ├── index.html                ← Landing / hero page
+│   ├── about.html                ← About page
+│   ├── auth/
+│   │   ├── login.html
+│   │   └── register.html
+│   ├── dashboard/
+│   │   └── overview.html         ← Charts rendered via Plotly.js
+│   ├── career/
+│   │   ├── profile.html          ← Profile edit form
+│   │   └── recommendation.html   ← AI recommendation results
+│   └── chat/
+│       └── chat.html             ← Chat interface with mic button
+│
+├── static/                       ← Static assets served by Flask
+│   ├── css/
+│   │   └── style.css             ← Global dark-theme stylesheet
+│   └── js/
+│       ├── main.js               ← Global JS utilities
+│       └── chat.js               ← Chat logic + Web Speech API
+│
+├── instance/                     ← (Auto-created) SQLite database lives here
+│   └── career_connect.db         ← Generated at first run
+│
+├── uploads/                      ← (Auto-created) Temp audio files for STT/TTS
+│
+└── tests/                        ← Automated tests
+    ├── __init__.py
+    └── test_app.py               ← Smoke tests for routes & app factory
+
+
+================================================================================
+WHY EACH FOLDER / FILE EXISTS
+================================================================================
+
+┌──────────────────────────────────────────────────────────────────┐
+│  ROOT-LEVEL FILES                                               │
+└──────────────────────────────────────────────────────────────────┘
+
+  run.py
+  ──────
+  WHY:  Single entry point. You type `python run.py` and the entire
+        app starts. Keeps the "how to start" answer trivially simple.
+        Uses the Application Factory so the app can be configured
+        differently for dev, test, and production.
+
+  config.py
+  ─────────
+  WHY:  Centralises EVERY setting — database URI, API keys, upload
+        limits, model names. Reads sensitive values from environment
+        variables (via python-dotenv) so secrets never end up in Git.
+        Has separate classes for Dev / Prod / Testing environments.
+
+  requirements.txt
+  ────────────────
+  WHY:  Lists every Python package the project depends on, with
+        pinned versions. Anyone can reproduce the exact environment
+        with `pip install -r requirements.txt`.
+
+  .env.example
+  ────────────
+  WHY:  Template showing which environment variables are needed.
+        Developers copy it to `.env` and fill in their own keys.
+        The real `.env` is git-ignored for security.
+
+  .gitignore
+  ──────────
+  WHY:  Prevents committing secrets (.env), compiled Python files
+        (__pycache__), the SQLite database, virtual environments,
+        and OS-specific junk like Thumbs.db.
+
+
+┌──────────────────────────────────────────────────────────────────┐
+│  app/  —  CORE APPLICATION PACKAGE                              │
+└──────────────────────────────────────────────────────────────────┘
+
+  app/__init__.py  (Application Factory)
+  ──────────────────────────────────────
+  WHY:  Implements the Flask "Application Factory" pattern.
+        • Creates the Flask instance
+        • Initialises extensions (SQLAlchemy, Flask-Login, CORS)
+        • Registers all Blueprints (routes)
+        • Creates database tables on first run
+        This pattern avoids circular imports and lets you create
+        multiple app instances (e.g., one for tests).
+
+  app/models.py
+  ─────────────
+  WHY:  Defines ALL database tables as Python classes (ORM).
+        Tables created:
+          • User          — credentials & login
+          • UserProfile   — skills, interests, experience level
+          • ChatSession   — one conversation thread
+          • ChatMessage   — individual message in a thread
+          • CareerAssessment — AI recommendation snapshots
+        Keeping models in one file (for a project this size) makes
+        the data layer easy to scan and understand.
+
+
+┌──────────────────────────────────────────────────────────────────┐
+│  app/routes/  —  FLASK BLUEPRINTS                               │
+└──────────────────────────────────────────────────────────────────┘
+
+  WHY THIS FOLDER EXISTS:
+  Routes define "what happens when a user visits a URL". Splitting
+  them into Blueprints (one per feature) keeps each file small and
+  focused. You can add/remove features without touching unrelated code.
+
+  main.py     → Landing page ("/") and About page ("/about").
+  auth.py     → Register, Login, Logout — all auth logic isolated.
+  dashboard.py→ Dashboard HTML page + JSON API endpoints that
+                Plotly.js calls to fetch chart data dynamically.
+  career.py   → Profile CRUD + "Get AI Recommendation" button that
+                calls Mistral and persists the result.
+  chat.py     → Chat page + `/chat/api/send` POST endpoint that
+                proxies user messages to Mistral and stores history.
+  speech.py   → `/speech/stt` (upload audio → get text) and
+                `/speech/tts` (send text → download MP3).
+
+
+┌──────────────────────────────────────────────────────────────────┐
+│  app/services/  —  BUSINESS LOGIC LAYER                         │
+└──────────────────────────────────────────────────────────────────┘
+
+  WHY THIS FOLDER EXISTS:
+  Services contain "heavy" logic that is NOT directly tied to HTTP
+  requests/responses. This separation means:
+    • Routes stay thin (just receive input → call service → return)
+    • Services can be unit-tested without spinning up Flask
+    • Swapping out an AI provider only changes one file
+
+  mistral_service.py
+  ──────────────────
+  WHY:  Wraps ALL Mistral API calls. Contains career-specific system
+        prompts (career advisor, resume reviewer, interview coach).
+        If you switch to OpenAI or Gemini later, you only edit here.
+
+  speech_service.py
+  ─────────────────
+  WHY:  Encapsulates Speech-to-Text (via SpeechRecognition library)
+        and Text-to-Speech (via gTTS). Routes just pass file paths
+        in and get text/audio back — no speech logic in routes.
+
+  dashboard_service.py
+  ────────────────────
+  WHY:  Runs database queries and shapes the results into
+        Plotly-compatible JSON. The dashboard route simply calls
+        `get_assessment_chart_data()` and returns the JSON.
+        Keeps SQL / aggregation logic out of the route handlers.
+
+
+┌──────────────────────────────────────────────────────────────────┐
+│  app/utils/  —  SHARED HELPERS                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+  WHY THIS FOLDER EXISTS:
+  Small, reusable functions that don't belong to any one feature:
+    • File-extension validation
+    • Date formatting
+    • Directory creation
+  Avoids duplicating the same 3-line helper across multiple modules.
+
+
+┌──────────────────────────────────────────────────────────────────┐
+│  templates/  —  JINJA2 HTML TEMPLATES                           │
+└──────────────────────────────────────────────────────────────────┘
+
+  WHY THIS FOLDER EXISTS:
+  Flask renders HTML using the Jinja2 engine. Templates live outside
+  the `app/` package so designers can edit HTML without touching
+  Python code. Sub-folders mirror the Blueprint names:
+
+  base.html           → Master layout inherited by every page.
+                        Contains <head>, navbar, footer, and
+                        block placeholders.
+  index.html          → Landing page hero section.
+  about.html          → Static about page.
+  auth/login.html     → Login form.
+  auth/register.html  → Registration form.
+  dashboard/overview.html → Dashboard with stat cards + Plotly
+                            chart containers (<div id="...">).
+  career/profile.html      → Profile edit form.
+  career/recommendation.html → Shows Mistral's career advice.
+  chat/chat.html            → Chat UI with input bar + 🎤 mic
+                               button for voice input.
+
+
+┌──────────────────────────────────────────────────────────────────┐
+│  static/  —  CSS, JAVASCRIPT, IMAGES                            │
+└──────────────────────────────────────────────────────────────────┘
+
+  WHY THIS FOLDER EXISTS:
+  Flask serves files from `static/` at the URL `/static/...`.
+  Browsers cache these files for performance.
+
+  css/style.css  → Global dark-theme design system with CSS
+                   custom properties (variables). Controls the
+                   entire visual identity — colours, typography,
+                   cards, buttons, charts, chat bubbles.
+
+  js/main.js     → Global JS: auto-dismiss flash messages.
+
+  js/chat.js     → Chat-specific JS:
+                     • Sends messages to `/chat/api/send`
+                     • Renders user/assistant bubbles
+                     • Uses Web Speech API for in-browser STT
+                     • Mic button toggles recording
+
+
+┌──────────────────────────────────────────────────────────────────┐
+│  instance/  —  SQLITE DATABASE (auto-created)                   │
+└──────────────────────────────────────────────────────────────────┘
+
+  WHY THIS FOLDER EXISTS:
+  Flask convention — `instance/` holds data that is unique to a
+  deployment (the actual database file, local config overrides).
+  It's git-ignored because each developer/server has its own data.
+
+  career_connect.db → The SQLite file, auto-created by
+                      `db.create_all()` on first run.
+
+
+┌──────────────────────────────────────────────────────────────────┐
+│  uploads/  —  TEMPORARY AUDIO FILES (auto-created)              │
+└──────────────────────────────────────────────────────────────────┘
+
+  WHY THIS FOLDER EXISTS:
+  When a user uploads audio for Speech-to-Text, the file is saved
+  here temporarily, processed, and then deleted. TTS-generated MP3s
+  are also written here before being sent back to the browser.
+  Git-ignored — no user data should be committed.
+
+
+┌──────────────────────────────────────────────────────────────────┐
+│  tests/  —  AUTOMATED TESTS                                     │
+└──────────────────────────────────────────────────────────────────┘
+
+  WHY THIS FOLDER EXISTS:
+  Holds pytest test files. Uses an in-memory SQLite database so
+  tests are fast and don't pollute real data. Current tests:
+    • test_app.py — smoke tests that verify the app factory works
+      and key pages (/, /auth/login) return HTTP 200.
+  Add more test files as features grow (test_chat.py, test_career.py).
+
+
+================================================================================
+ARCHITECTURE SUMMARY — HOW DATA FLOWS
+================================================================================
+
+  User's Browser
+       │
+       ▼
+  ┌─────────────┐     ┌────────────────┐     ┌──────────────┐
+  │  Flask       │────▶│  Services      │────▶│  Mistral AI  │
+  │  Routes      │     │  (mistral,     │     │  (remote API)│
+  │  (Blueprints)│◀────│   speech,      │◀────│              │
+  └──────┬───────┘     │   dashboard)   │     └──────────────┘
+         │             └────────────────┘
+         │
+         ▼
+  ┌─────────────┐
+  │  SQLAlchemy  │
+  │  Models      │
+  │  (SQLite DB) │
+  └─────────────┘
+
+
+================================================================================
+HOW TO RUN
+================================================================================
+
+  1. Create virtual environment:
+       python -m venv venv
+       venv\Scripts\activate        (Windows)
+
+  2. Install dependencies:
+       pip install -r requirements.txt
+
+  3. Copy and configure environment:
+       copy .env.example .env
+       (edit .env and add your MISTRAL_API_KEY)
+
+  4. Run the app:
+       python run.py
+
+  5. Open browser:
+       http://localhost:5000
+
+================================================================================

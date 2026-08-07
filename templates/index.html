@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}AI Career Connect — Home{% endblock %}
+{% block meta_description %}Discover your ideal career path with AI-powered guidance, skill assessments, and personalized recommendations.{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Your AI-Powered Career Companion</h1>
+    <p>Get personalised career recommendations, skill-gap analysis, and interview coaching — all powered by Mistral AI.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started Free</a>
+</section>
+{% endblock %}

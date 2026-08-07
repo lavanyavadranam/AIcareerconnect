@@ -1,0 +1,29 @@
+# AI Career Connect
+
+## Byte-compiled / optimised
+__pycache__/
+*.py[cod]
+*$py.class
+
+## Virtual environment
+venv/
+.venv/
+env/
+
+## Environment variables
+.env
+
+## SQLite database
+instance/
+*.db
+
+## Uploads
+uploads/
+
+## IDE
+.vscode/
+.idea/
+
+## OS
+.DS_Store
+Thumbs.db

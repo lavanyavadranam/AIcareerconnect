@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Profile — AI Career Connect{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <h1>Your Profile</h1>
+    <form method="POST" class="profile-form">
+        <label>Full Name</label>
+        <input type="text" name="full_name" value="{{ profile.full_name or '' if profile else '' }}">
+
+        <label>Skills (comma-separated)</label>
+        <input type="text" name="skills" value="{{ profile.skills or '' if profile else '' }}" placeholder="Python, SQL, Machine Learning">
+
+        <label>Interests</label>
+        <input type="text" name="interests" value="{{ profile.interests or '' if profile else '' }}" placeholder="AI, Data Science">
+
+        <label>Experience Level</label>
+        <select name="experience_level">
+            <option value="entry" {{ 'selected' if profile and profile.experience_level == 'entry' else '' }}>Entry</option>
+            <option value="mid" {{ 'selected' if profile and profile.experience_level == 'mid' else '' }}>Mid-Level</option>
+            <option value="senior" {{ 'selected' if profile and profile.experience_level == 'senior' else '' }}>Senior</option>
+        </select>
+
+        <label>Education</label>
+        <input type="text" name="education" value="{{ profile.education or '' if profile else '' }}">
+
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+    </form>
+
+    <a href="{{ url_for('career.recommend') }}" class="btn btn-secondary" style="margin-top:1rem;">Get AI Career Recommendations →</a>
+</section>
+{% endblock %}

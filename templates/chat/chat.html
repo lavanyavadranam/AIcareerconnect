@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}AI Chat — Career Connect{% endblock %}
+
+{% block content %}
+<section class="chat-section">
+    <h1>AI Career Chat</h1>
+    <div id="chatMessages" class="chat-messages"></div>
+
+    <div class="chat-input-bar">
+        <input type="text" id="chatInput" placeholder="Ask about careers, skills, interviews…" autocomplete="off">
+        <button id="sendBtn" class="btn btn-primary">Send</button>
+        <button id="micBtn" class="btn btn-secondary" title="Speak">🎤</button>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}
