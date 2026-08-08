@@ -21,12 +21,13 @@ class Config:
     DEBUG = False
     TESTING = False
 
-    # ── SQLite Database ──
+    # ── Database Configuration ──
     BASEDIR = os.path.abspath(os.path.dirname(__file__))
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        'DATABASE_URL',
-        f"sqlite:///{os.path.join(BASEDIR, 'instance', 'career_connect.db')}"
-    )
+    _db_url = os.getenv('DATABASE_URL')
+    if _db_url and _db_url.startswith('postgres://'):
+        _db_url = _db_url.replace('postgres://', 'postgresql://', 1)
+    SQLALCHEMY_DATABASE_URI = _db_url or f"sqlite:///{os.path.join(BASEDIR, 'instance', 'career_connect.db')}"
+
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # ── Mistral AI API ──
